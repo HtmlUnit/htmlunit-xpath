@@ -27,14 +27,27 @@ public class FuncRound extends FunctionOneArg {
   /** {@inheritDoc} */
   @Override
   public XObject execute(final XPathContext xctxt) throws javax.xml.transform.TransformerException {
-    final XObject obj = m_arg0.execute(xctxt);
-    final double val = obj.num();
+    return new XNumber(round(m_arg0.execute(xctxt).num()));
+  }
+
+  /**
+   * Rounds a number like the XPath round() function of the browsers: floor(val + 0.5),
+   * computed in double precision. NaN, infinities and zeros (including -0) are returned
+   * unchanged; values in [-0.5, 0) round to -0.
+   *
+   * <p>Like in the browsers, the addition is not exact for some values, e.g.
+   * round(0.49999999999999994) is 1 and round(4503599627370497) is 4503599627370498.
+   *
+   * @param val the value to round
+   * @return the rounded value
+   */
+  public static double round(final double val) {
+    if (Double.isNaN(val) || Double.isInfinite(val) || val == 0.0) {
+      return val;
+    }
     if (val >= -0.5 && val < 0) {
-        return new XNumber(-0.0);
+      return -0.0;
     }
-    if (val == 0.0) {
-        return new XNumber(val);
-    }
-    return new XNumber(java.lang.Math.floor(val + 0.5));
+    return Math.floor(val + 0.5);
   }
 }

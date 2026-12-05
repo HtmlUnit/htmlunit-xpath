@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.htmlunit.xpath.AbstractXPathTest;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 /** Unit test for last() function. */
@@ -61,5 +62,28 @@ public class LastTest extends AbstractXPathTest {
         "//x[position()=last(.)]",
         "Could not retrieve XPath >//x[position()=last(.)]< on [#document: null]",
         "FuncLast only allows 0 arguments");
+  }
+
+  /**
+   * Outside of a predicate the context is the single initial node: size 1.
+   *
+   * @throws Exception in case of problems
+   */
+  @Test
+  public void lastAtTopLevel() throws Exception {
+    final Document doc = parse("<root><p/><p/></root>");
+    assertEquals("1", eval(doc, "last()"));
+    assertEquals("true", eval(doc, "position() = last()"));
+  }
+
+  /** @throws Exception in case of problems */
+  @Test
+  public void lastInNestedPredicates() throws Exception {
+    final Document doc =
+        parse("<root><s id='1'><p/><p/></s><s id='2'><p/></s><s id='3'><p/><p/><p/></s></root>");
+    assertEquals("s#3", select(doc, "//s[last()]"));
+    assertEquals("s#1 s#3", select(doc, "//s[p[last()] and count(p) > 1]"));
+    assertEquals("s#2", select(doc, "//s[count(p) = 1][last()]"));
+    assertEquals("3", eval(doc, "count(//s[p[last() = 3]]/p)"));
   }
 }

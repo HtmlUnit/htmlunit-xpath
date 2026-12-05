@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.htmlunit.xpath.AbstractXPathTest;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
 
 /** Unit test for substring() function. */
 public class SubstringTest extends AbstractXPathTest {
@@ -171,5 +172,58 @@ public class SubstringTest extends AbstractXPathTest {
         "substring('a', 1, 1, 4)",
         "Could not retrieve XPath >substring('a', 1, 1, 4)< on [#document: null]",
         "FuncSubstring only allows 2 or 3 arguments");
+  }
+
+  /**
+   * The length is rounded before it is compared (XPath 1.0 section 4.2).
+   *
+   * @throws Exception in case of problems
+   */
+  @Test
+  public void substringLengthRoundsUpToOne() throws Exception {
+    assertEquals("2", eval(parse("<root/>"), "substring('12345', 1.5, 0.6)"));
+    assertEquals("2", eval(parse("<root/>"), "substring('12345', 2, 0.5)"));
+    assertEquals("", eval(parse("<root/>"), "substring('12345', 2, 0.49)"));
+  }
+
+  /**
+   * A NaN start never selects anything, independent of the length.
+   *
+   * @throws Exception in case of problems
+   */
+  @Test
+  public void substringNaNStartWithHugeLength() throws Exception {
+    assertEquals("", eval(parse("<root/>"), "substring('12345', 0 div 0, 2000000)"));
+    assertEquals("", eval(parse("<root/>"), "substring('12345', 0 div 0)"));
+  }
+
+  /** @throws Exception in case of problems */
+  @Test
+  public void substringSpecExamples() throws Exception {
+    final Document doc = parse("<root/>");
+    assertEquals("234", eval(doc, "substring('12345', 1.5, 2.6)"));
+    assertEquals("12", eval(doc, "substring('12345', 0, 3)"));
+    assertEquals("", eval(doc, "substring('12345', 0 div 0, 3)"));
+    assertEquals("", eval(doc, "substring('12345', 1, 0 div 0)"));
+    assertEquals("12345", eval(doc, "substring('12345', -42, 1 div 0)"));
+    assertEquals("", eval(doc, "substring('12345', -1 div 0, 1 div 0)"));
+  }
+
+  /** @throws Exception in case of problems */
+  @Test
+  public void substringBoundaries() throws Exception {
+    final Document doc = parse("<root/>");
+    assertEquals("", eval(doc, "substring('', 1, 2)"));
+    assertEquals("", eval(doc, "substring('12345', 6)"));
+    assertEquals("5", eval(doc, "substring('12345', 5)"));
+    assertEquals("", eval(doc, "substring('12345', 1 div 0)"));
+    assertEquals("12345", eval(doc, "substring('12345', -1 div 0)"));
+    assertEquals("", eval(doc, "substring('12345', 3, -1)"));
+    assertEquals("", eval(doc, "substring('12345', 3, -1 div 0)"));
+    assertEquals("345", eval(doc, "substring('12345', 3, 1 div 0)"));
+    assertEquals("12345", eval(doc, "substring('12345', -1, 100)"));
+    assertEquals("1", eval(doc, "substring('12345', -1, 3)"));
+    assertEquals("45", eval(doc, "substring('12345', 3.5, 2)"));
+    assertEquals("34", eval(doc, "substring('12345', 2.5, 2)"));
   }
 }

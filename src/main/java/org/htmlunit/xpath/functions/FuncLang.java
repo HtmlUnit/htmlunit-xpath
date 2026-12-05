@@ -17,6 +17,8 @@
  */
 package org.htmlunit.xpath.functions;
 
+import java.util.Locale;
+
 import org.htmlunit.xpath.XPathContext;
 import org.htmlunit.xpath.objects.XBoolean;
 import org.htmlunit.xpath.objects.XObject;
@@ -41,11 +43,12 @@ public class FuncLang extends FunctionOneArg {
 
         if (DTM.NULL != langAttr) {
           final String langVal = dtm.getNodeValue(langAttr);
-          // %OPT%
-          if (langVal.toLowerCase().startsWith(lang.toLowerCase())) {
-            final int valLen = lang.length();
-
-            if ((langVal.length() == valLen) || (langVal.charAt(valLen) == '-')) {
+          // Locale.ROOT: the default locale must not change the result (e.g. 'I' in tr_TR)
+          final String langValLower = langVal.toLowerCase(Locale.ROOT);
+          final String langLower = lang.toLowerCase(Locale.ROOT);
+          if (langValLower.startsWith(langLower)) {
+            final int valLen = langLower.length();
+            if ((langValLower.length() == valLen) || (langValLower.charAt(valLen) == '-')) {
               isLang = true;
             }
           }

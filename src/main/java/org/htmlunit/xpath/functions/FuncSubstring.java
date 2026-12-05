@@ -29,60 +29,33 @@ public class FuncSubstring extends Function3Args {
   /** {@inheritDoc} */
   @Override
   public XObject execute(final XPathContext xctxt) throws javax.xml.transform.TransformerException {
-
     final XString s1 = m_arg0.execute(xctxt).xstr();
-    double start = m_arg1.execute(xctxt).num();
-    final int lenOfS1 = s1.length();
-    final XString substr;
+    final double start = FuncRound.round(m_arg1.execute(xctxt).num());
 
-    if (lenOfS1 <= 0) {
+    final int lenOfS1 = s1.length();
+    if (lenOfS1 == 0) {
       return XString.EMPTYSTRING;
     }
 
-    int startIndex;
-
-    if (Double.isNaN(start)) {
-
-      // Double.MIN_VALUE doesn't work with math below
-      // so just use a big number and hope I never get caught.
-      start = -1000000;
-      startIndex = 0;
+    // XPath 1.0: the characters at (1-based) positions p with
+    // round(start) <= p < round(start) + round(length); all comparisons with NaN are false
+    final double end;
+    if (null == arg2_) {
+      end = Double.POSITIVE_INFINITY;
     }
     else {
-      start = Math.round(start);
-      startIndex = (start > 0) ? (int) start - 1 : 0;
+      end = start + FuncRound.round(arg2_.num(xctxt));
+    }
+    if (Double.isNaN(start) || Double.isNaN(end)) {
+      return XString.EMPTYSTRING;
     }
 
-    if (null != arg2_) {
-      final double len = arg2_.num(xctxt);
-      if (len < 1) {
-        return XString.EMPTYSTRING;
-      }
-
-      int end = (int) (Math.round(len) + start) - 1;
-
-      // Normalize end index.
-      if (end < 0) {
-          end = 0;
-      }
-      else if (end > lenOfS1) {
-          end = lenOfS1;
-      }
-
-      if (startIndex > lenOfS1) {
-          startIndex = lenOfS1;
-      }
-
-      substr = s1.substring(startIndex, end);
+    final int startIndex = (start <= 1) ? 0 : (int) Math.min(start - 1, lenOfS1);
+    final int endIndex = (end <= 1) ? 0 : (int) Math.min(end - 1, lenOfS1);
+    if (endIndex <= startIndex) {
+      return XString.EMPTYSTRING;
     }
-    else {
-      if (startIndex > lenOfS1) {
-          startIndex = lenOfS1;
-      }
-      substr = s1.substring(startIndex);
-    }
-
-    return substr;
+    return s1.substring(startIndex, endIndex);
   }
 
   /** {@inheritDoc} */

@@ -34,25 +34,25 @@ public class FuncLast extends Function {
   }
 
   /**
-   * Get the position in the current context node list.
+   * Get the size of the current context node list.
    *
    * @param xctxt non-null reference to XPath runtime context.
-   * @return The number of nodes in the list.
+   * @return The number of nodes in the list, or 1 if there is no active context node list
+   *     (outside of a predicate the context is the single initial node).
    * @throws javax.xml.transform.TransformerException in case of error
    */
   public int getCountOfContextNodeList(final XPathContext xctxt)
       throws javax.xml.transform.TransformerException {
 
-    // assert(null != m_contextNodeList, "m_contextNodeList must be non-null");
     // If we're in a predicate, then this will return non-null.
     final SubContextList iter = m_isTopLevel ? null : xctxt.getSubContextList();
 
-    // System.out.println("iter: "+iter);
     if (null != iter) {
       return iter.getLastPos(xctxt);
     }
 
-    return 0;
+    // the initial context has a size of 1 (XPath 1.0, section 1)
+    return 1;
   }
 
   /** {@inheritDoc} */

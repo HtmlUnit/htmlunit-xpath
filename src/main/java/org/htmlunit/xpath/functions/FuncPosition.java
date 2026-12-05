@@ -38,12 +38,11 @@ public class FuncPosition extends Function {
    * Get the position in the current context node list.
    *
    * @param xctxt Runtime XPath context.
-   * @return The current position of the iteration in the context node list, or -1 if there is no
-   *     active context node list.
+   * @return The current position of the iteration in the context node list, or 1 if there is no
+   *     active context node list (outside of a predicate the context is the single initial node).
    */
   public int getPositionInContextNodeList(final XPathContext xctxt) {
 
-    // System.out.println("FuncPosition- entry");
     // If we're in a predicate, then this will return non-null.
     final SubContextList iter = m_isTopLevel ? null : xctxt.getSubContextList();
 
@@ -51,8 +50,8 @@ public class FuncPosition extends Function {
       return iter.getProximityPosition(xctxt);
     }
 
-    // System.out.println("FuncPosition - out of guesses: -1");
-    return -1;
+    // the initial context has a position of 1 (XPath 1.0, section 1)
+    return 1;
   }
 
   /** {@inheritDoc} */

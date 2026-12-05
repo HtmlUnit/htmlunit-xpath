@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.htmlunit.xpath.AbstractXPathTest;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
 
 /** Unit tests for the XPath number() function. */
 public class NumberFuncTest extends AbstractXPathTest {
@@ -82,5 +83,58 @@ public class NumberFuncTest extends AbstractXPathTest {
     final String xml = "<root><p a='3.14'/></root>";
     final List<?> hits = getByXpath(xml, "//p[number(@a)=3.14]");
     assertEquals(1, hits.size());
+  }
+
+  /**
+   * Only #x20, #x9, #xD and #xA are whitespace for number(); String.trim() strips more.
+   *
+   * @throws Exception in case of problems
+   */
+  @Test
+  public void numberIgnoresOnlyXmlWhitespace() throws Exception {
+    final Document doc = parse("<root/>");
+    assertEquals("5", eval(doc, "number(' \t\r\n5 \t\r\n')"));
+    assertEquals("NaN", eval(doc, "number('\u000B5')"));
+    assertEquals("NaN", eval(doc, "number('\u000C5')"));
+    assertEquals("NaN", eval(doc, "number('5\u0001')"));
+    assertEquals("NaN", eval(doc, "number('\u00A05')"));
+  }
+
+  /**
+   * Number ::= '-'? (Digits ('.' Digits?)? | '.' Digits).
+   *
+   * @throws Exception in case of problems
+   */
+  @Test
+  public void numberGrammar() throws Exception {
+    final Document doc = parse("<root/>");
+    assertEquals("-0.5", eval(doc, "number('-.5')"));
+    assertEquals("5", eval(doc, "number('5.')"));
+    assertEquals("0.5", eval(doc, "number('.5')"));
+    assertEquals("-12.25", eval(doc, "number('-12.25')"));
+    assertEquals("NaN", eval(doc, "number('')"));
+    assertEquals("NaN", eval(doc, "number('   ')"));
+    assertEquals("NaN", eval(doc, "number('-')"));
+    assertEquals("NaN", eval(doc, "number('.')"));
+    assertEquals("NaN", eval(doc, "number('-.')"));
+    assertEquals("NaN", eval(doc, "number('+5')"));
+    assertEquals("NaN", eval(doc, "number('--5')"));
+    assertEquals("NaN", eval(doc, "number('5-')"));
+    assertEquals("NaN", eval(doc, "number('1.2.3')"));
+    assertEquals("NaN", eval(doc, "number('1e3')"));
+    assertEquals("NaN", eval(doc, "number('Infinity')"));
+    assertEquals("NaN", eval(doc, "number('1 2')"));
+    assertEquals("NaN", eval(doc, "number('\u0665')"));
+  }
+
+  /** @throws Exception in case of problems */
+  @Test
+  public void numberOfNodeSet() throws Exception {
+    final Document doc = parse("<root><a> 7 </a><a>8</a><b>x</b></root>");
+    assertEquals("7", eval(doc, "number(//a)"));
+    assertEquals("NaN", eval(doc, "number(//b)"));
+    assertEquals("NaN", eval(doc, "number(//missing)"));
+    assertEquals("15", eval(doc, "sum(//a)"));
+    assertEquals("NaN", eval(doc, "sum(//a | //b)"));
   }
 }

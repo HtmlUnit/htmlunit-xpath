@@ -346,7 +346,7 @@ public class OpMap {
             final int index = opMap.elementAt(opPosOfStep + 4);
 
             if (index >= 0) {
-                return (String) tokenQueue.get(index);
+                return tokenQueue.get(index).toString();
             }
             else if (OpCodes.ELEMWILDCARD == index) {
                 return NodeTest.WILD;
@@ -377,7 +377,8 @@ public class OpMap {
         };
 
         if (index >= 0) {
-            return (String) tokenQueue.get(index);
+            // not a cast: the literal of processing-instruction('name') is stored as XString
+            return tokenQueue.get(index).toString();
         }
         else if (OpCodes.ELEMWILDCARD == index) {
             return NodeTest.WILD;

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -100,5 +101,37 @@ public class LangTest extends AbstractXPathTest {
     final String xml = "<root xml:lang='en-US'><p/></root>";
     final List<?> hits = getByXpathNsAware(xml, "//root[lang('en-GB')]");
     assertEquals(0, hits.size());
+  }
+
+  /**
+   * lang() must not depend on the default locale ('I'.toLowerCase() is a dotless i in tr_TR).
+   *
+   * @throws Exception in case of problems
+   */
+  @Test
+  public void langWithTurkishDefaultLocale() throws Exception {
+    final Locale saved = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+      final Document doc = parse("<root xml:lang='TI'><p xml:lang='IT-ch'/><q/></root>");
+      assertEquals("root q", select(doc, "//*[lang('ti')]"));
+      assertEquals("p", select(doc, "//*[lang('it')]"));
+      assertEquals("p", select(doc, "//*[lang('iT-CH')]"));
+      assertEquals("", select(doc, "//*[lang('\u0131t')]"));
+    }
+    finally {
+      Locale.setDefault(saved);
+    }
+  }
+
+  /** @throws Exception in case of problems */
+  @Test
+  public void langNearestDeclarationWins() throws Exception {
+    final Document doc = parse("<root xml:lang='en'><p xml:lang='de'><q/></p><r/></root>");
+    assertEquals("root r", select(doc, "//*[lang('en')]"));
+    assertEquals("p q", select(doc, "//*[lang('de')]"));
+    assertEquals("", select(doc, "//*[lang('e')]"));
+    assertEquals("", select(doc, "//*[lang('en-us')]"));
+    assertEquals("false", eval(parse("<root/>"), "lang('en')"));
   }
 }

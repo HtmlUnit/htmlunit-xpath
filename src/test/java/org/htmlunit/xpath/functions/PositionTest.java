@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.htmlunit.xpath.AbstractXPathTest;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
 
 /** Unit tests for the XPath position() function. */
 public class PositionTest extends AbstractXPathTest {
@@ -89,5 +90,29 @@ public class PositionTest extends AbstractXPathTest {
     final String xml = "<root><p/><p/><p/></root>";
     final List<?> hits = getByXpath(xml, "//p[position()!=2]");
     assertEquals(2, hits.size());
+  }
+
+  /**
+   * Outside of a predicate the context is the single initial node: position 1.
+   *
+   * @throws Exception in case of problems
+   */
+  @Test
+  public void positionAtTopLevel() throws Exception {
+    final Document doc = parse("<root><p/><p/></root>");
+    assertEquals("1", eval(doc, "position()"));
+    assertEquals("true", eval(doc, "position() = 1"));
+    assertEquals("1", eval(doc.getDocumentElement().getFirstChild(), "position()"));
+  }
+
+  /** @throws Exception in case of problems */
+  @Test
+  public void positionInsideAndOutsidePredicate() throws Exception {
+    final Document doc = parse("<root><p id='a'/><p id='b'/><p id='c'/></root>");
+    assertEquals("p#b", select(doc, "//p[position() = 2]"));
+    assertEquals("p#c", select(doc, "//p[position() = last()]"));
+    assertEquals("p#a p#c", select(doc, "//p[position() mod 2 = 1]"));
+    assertEquals("p#b", select(doc, "(//p)[position() > 1][1]"));
+    assertEquals("p#c", select(doc, "//p[count(preceding-sibling::p) = 2 and position() = 3]"));
   }
 }

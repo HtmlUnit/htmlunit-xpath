@@ -66,37 +66,46 @@ public class XString extends XObject {
   }
 
   /**
-   * Convert a string to a double -- Allowed input is in fixed notation ddd.fff.
+   * Convert a string to a double as defined by the XPath 1.0 number() function. Leading and
+   * trailing XML whitespace (#x20, #x9, #xD, #xA) is ignored; the remainder has to match <code>
+   * '-'? (Digits ('.' Digits?)? | '.' Digits)</code> with ASCII digits.
    *
    * @return A double value representation of the string, or return Double.NaN if the string can not
    *     be converted.
    */
   public double toDouble() {
-    /*
-     * XMLCharacterRecognizer.isWhiteSpace(char c) methods treats the following
-     * characters as white space characters. ht - horizontal tab, nl - newline , cr
-     * - carriage return and sp - space trim() methods by default also takes care of
-     * these white space characters So trim() method is used to remove leading and
-     * trailing white spaces.
-     */
-    final XString s = trim();
-    double result = Double.NaN;
-    for (int i = 0; i < s.length(); i++) {
-      final char c = s.charAt(i);
-      if (c != '-' && c != '.' && (c < 0X30 || c > 0x39)) {
-        // The character is not a '-' or a '.' or a digit
-        // then return NaN because something is wrong.
-        return result;
-      }
+    final String s = str();
+    int start = 0;
+    int end = s.length();
+    while (start < end && XMLCharacterRecognizer.isWhiteSpace(s.charAt(start))) {
+      start++;
     }
-    try {
-      result = Double.parseDouble(s.toString());
-    }
-    catch (final NumberFormatException e) {
-      // ignore
+    while (end > start && XMLCharacterRecognizer.isWhiteSpace(s.charAt(end - 1))) {
+      end--;
     }
 
-    return result;
+    int i = start;
+    if (i < end && s.charAt(i) == '-') {
+      i++;
+    }
+    boolean digits = false;
+    boolean dot = false;
+    for ( ; i < end; i++) {
+      final char c = s.charAt(i);
+      if (c >= '0' && c <= '9') {
+        digits = true;
+      }
+      else if (c == '.' && !dot) {
+        dot = true;
+      }
+      else {
+        return Double.NaN;
+      }
+    }
+    if (!digits) {
+      return Double.NaN;
+    }
+    return Double.parseDouble(s.substring(start, end));
   }
 
   /** {@inheritDoc} */
@@ -232,26 +241,29 @@ public class XString extends XObject {
     return false;
   }
 
-  /** {@inheritDoc} */
+  /**
+   * Java object equality: true if the given object is an {@link XString} with the same string
+   * value. Use {@link #equals(XObject)} for XPath comparison semantics (type conversion rules,
+   * node-set existential comparison).
+   *
+   * @param obj2 the object to compare with
+   * @return true if obj2 is an XString with an equal string value
+   */
   @Override
   public boolean equals(final Object obj2) {
+    if (this == obj2) {
+      return true;
+    }
+    if (obj2 instanceof XString other) {
+      return str().equals(other.str());
+    }
+    return false;
+  }
 
-    if (null == obj2) {
-      return false;
-    }
-
-    // In order to handle the 'all' semantics of
-    // nodeset comparisons, we always call the
-    // nodeset function.
-    else if (obj2 instanceof XNodeSet) {
-      return obj2.equals(this);
-    }
-    else if (obj2 instanceof XNumber) {
-      return obj2.equals(this);
-    }
-    else {
-      return str().equals(obj2.toString());
-    }
+  /** {@inheritDoc} */
+  @Override
+  public int hashCode() {
+    return str().hashCode();
   }
 
   /**

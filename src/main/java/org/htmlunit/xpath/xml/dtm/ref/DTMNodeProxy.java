@@ -117,17 +117,13 @@ public class DTMNodeProxy
   /** {@inheritDoc} */
   @Override
   public final boolean equals(final Object node) {
+    return node instanceof DTMNodeProxy && equals((Node) node);
+  }
 
-    try {
-
-      // DTMNodeProxy dtmp = (DTMNodeProxy)node;
-      // return (dtmp.node == this.node);
-      // Patch attributed to Gary L Peskin <garyp@firstech.com>
-      return equals((Node) node);
-    }
-    catch (final ClassCastException cce) {
-      return false;
-    }
+  /** {@inheritDoc} */
+  @Override
+  public final int hashCode() {
+    return 31 * System.identityHashCode(dtm_) + node_;
   }
 
   /** {@inheritDoc} */

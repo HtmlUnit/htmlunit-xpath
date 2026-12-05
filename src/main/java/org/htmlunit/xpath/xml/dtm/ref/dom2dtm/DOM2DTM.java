@@ -449,7 +449,8 @@ public class DOM2DTM extends DTMDefaultBaseIterators {
     // workaround pending proper handling of these fields in DOM Level
     // 3. We want to recognize and reject that case.
     else if (PROCESSING_INSTRUCTION_NODE == nexttype) {
-      suppressNode = "xml".equalsIgnoreCase(pos.getNodeName());
+      // check the PI itself, not the previously visited node
+      suppressNode = "xml".equalsIgnoreCase(next.getNodeName());
     }
 
     if (!suppressNode) {
