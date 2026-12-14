@@ -73,23 +73,21 @@ public class XPathContext extends DTMManager {
     return m_dtmManager.getDTMHandleFromNode(node);
   }
 
-  /**
-   * Create an XPathContext instance. This is equivalent to calling the {@link
-   * #XPathContext(boolean)} constructor with the value <code>true</code>.
-   */
+  /** Create an XPathContext instance. */
   public XPathContext() {
-    this(true);
+    m_prefixResolvers.push(null);
+    m_currentNodes.push(DTM.NULL);
   }
 
   /**
    * Create an XPathContext instance.
    *
-   * @param recursiveVarContext A <code>boolean</code> value indicating whether the XPath context
-   *     needs to support pushing of scopes for variable resolution
+   * @param recursiveVarContext ignored; variables are not supported
+   * @deprecated as of version 5.10.0; use {@link #XPathContext()} instead
    */
+  @Deprecated(since = "5.10.0", forRemoval = true)
   public XPathContext(final boolean recursiveVarContext) {
-    m_prefixResolvers.push(null);
-    m_currentNodes.push(DTM.NULL);
+    this();
   }
 
   /** Reset for new run. */
@@ -157,7 +155,9 @@ public class XPathContext extends DTMManager {
    * Get the URIResolver associated with this execution context.
    *
    * @return a URI resolver, which may be null.
+   * @deprecated as of version 5.10.0; the resolver is never used, there is no document() function
    */
+  @Deprecated(since = "5.10.0", forRemoval = true)
   public final URIResolver getURIResolver() {
     return m_uriResolver;
   }
@@ -167,7 +167,9 @@ public class XPathContext extends DTMManager {
    *
    * @param resolver the URIResolver to be associated with this execution context, may be null to
    *     clear an already set resolver.
+   * @deprecated as of version 5.10.0; the resolver is never used, there is no document() function
    */
+  @Deprecated(since = "5.10.0", forRemoval = true)
   public void setURIResolver(final URIResolver resolver) {
     m_uriResolver = resolver;
   }

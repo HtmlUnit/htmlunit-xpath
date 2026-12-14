@@ -45,7 +45,7 @@ public class XPATHErrorTest {
 
     @Test
     void test_ER_NULL_ERROR_HANDLER() {
-        XPathContext ctx = new XPathContext(true);
+        XPathContext ctx = new XPathContext();
         assertThrows(IllegalArgumentException.class, () -> {
             ctx.setErrorListener(null);
         });

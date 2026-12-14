@@ -249,17 +249,6 @@ class Lexer {
     }
 
     /**
-     * Given a string, return the corresponding keyword token.
-     *
-     * @param key The keyword.
-     * @return An opcode value.
-     */
-    final int getKeywordToken(final String key) {
-        final Integer itok = Keywords.getKeyWord(key);
-        return (null != itok) ? itok : 0;
-    }
-
-    /**
      * When a separator token is found, resolve any namespace prefix and add the
      * resulting tokens to the token queue.
      *

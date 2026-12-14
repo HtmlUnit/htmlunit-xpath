@@ -337,22 +337,6 @@ public class XNodeSet extends NodeSequence {
       }
       list1.reset();
     }
-    else if (XObject.CLASS_RTREEFRAG == type) {
-      final XString s2 = obj2.xstr();
-      final DTMIterator list1 = iterRaw();
-      int node;
-
-      while (DTM.NULL != (node = list1.nextNode())) {
-        final XString s1 = getStringFromNode(node);
-
-        if (comparator.compareStrings(s1, s2)) {
-          result = true;
-
-          break;
-        }
-      }
-      list1.reset();
-    }
     else if (XObject.CLASS_STRING == type) {
 
       // From http://www.w3.org/TR/xpath:

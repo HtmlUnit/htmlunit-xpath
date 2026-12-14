@@ -92,7 +92,12 @@ public class XObject extends Expression {
   /** Constant for NODESET object type */
   public static final int CLASS_NODESET = 4;
 
-  /** Constant for RESULT TREE FRAGMENT object type */
+  /**
+   * Constant for RESULT TREE FRAGMENT object type.
+   *
+   * @deprecated as of version 5.10.0; result tree fragments do not exist in XPath 1.0 without XSLT
+   */
+  @Deprecated(since = "5.10.0", forRemoval = true)
   public static final int CLASS_RTREEFRAG = 5;
 
   /**

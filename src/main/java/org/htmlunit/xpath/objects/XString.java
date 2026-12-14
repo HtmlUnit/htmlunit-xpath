@@ -53,8 +53,10 @@ public class XString extends XObject {
   /**
    * Tell if this object contains a java String object.
    *
-   * @return true if this XMLString can return a string without creating one.
+   * @return always true
+   * @deprecated as of version 5.10.0; always returns true
    */
+  @Deprecated(since = "5.10.0", forRemoval = true)
   public boolean hasString() {
     return true;
   }
@@ -232,13 +234,7 @@ public class XString extends XObject {
    * @see java.lang.String#equalsIgnoreCase(java.lang.String)
    */
   public boolean equals(final XString obj2) {
-    if (obj2 != null) {
-      if (!obj2.hasString()) {
-        return obj2.equals(str());
-      }
-      return str().equals(obj2.toString());
-    }
-    return false;
+    return obj2 != null && str().equals(obj2.str());
   }
 
   /**
@@ -283,27 +279,7 @@ public class XString extends XObject {
    * @exception java.lang.NullPointerException if <code>prefix</code> is <code>null</code>.
    */
   public boolean startsWith(final XString prefix, final int toffset) {
-
-    int to = toffset;
-    final int tlim = this.length();
-    int po = 0;
-    int pc = prefix.length();
-
-    // Note: toffset might be near -1>>>1.
-    if ((toffset < 0) || (toffset > tlim - pc)) {
-      return false;
-    }
-
-    while (--pc >= 0) {
-      if (this.charAt(to) != prefix.charAt(po)) {
-        return false;
-      }
-
-      to++;
-      po++;
-    }
-
-    return true;
+    return str().startsWith(prefix.str(), toffset);
   }
 
   /**

@@ -186,14 +186,7 @@ public class XPathAPI {
   public static XObject eval(final Node contextNode, final String str, final Node namespaceNode)
       throws TransformerException {
 
-    // Since we don't have an XML Parser involved here, install some default support
-    // for things like namespaces, etc.
-    // (Changed from: XPathContext xpathSupport = new XPathContext();
-    // because XPathContext is weak in a number of areas... perhaps
-    // XPathContext should be done away with.)
-    // Create an XPathContext that doesn't support pushing and popping of
-    // variable resolution scopes. Sufficient for simple XPath 1.0 expressions.
-    final XPathContext xpathSupport = new XPathContext(false);
+    final XPathContext xpathSupport = new XPathContext();
 
     // Create an object to resolve namespace prefixes.
     // XPath namespaces are resolved from the input context node's document element
@@ -237,17 +230,8 @@ public class XPathAPI {
       final Node contextNode, final String str, final PrefixResolver prefixResolver)
       throws TransformerException {
 
-    // Since we don't have an XML Parser involved here, install some default support
-    // for things like namespaces, etc.
-    // (Changed from: XPathContext xpathSupport = new XPathContext();
-    // because XPathContext is weak in a number of areas... perhaps
-    // XPathContext should be done away with.)
-    // Create the XPath object.
     final XPath xpath = new XPath(str, prefixResolver, XPath.SELECT, null);
-
-    // Create an XPathContext that doesn't support pushing and popping of
-    // variable resolution scopes. Sufficient for simple XPath 1.0 expressions.
-    final XPathContext xpathSupport = new XPathContext(false);
+    final XPathContext xpathSupport = new XPathContext();
 
     // Execute the XPath, and have it return the result
     final int ctxtNode = xpathSupport.getDTMHandleFromNode(contextNode);

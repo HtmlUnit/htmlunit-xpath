@@ -28,9 +28,7 @@ import org.htmlunit.xpath.res.XPATHMessages;
 import org.htmlunit.xpath.xml.dtm.DTM;
 import org.htmlunit.xpath.xml.dtm.DTMManager;
 import org.htmlunit.xpath.xml.dtm.ref.DTMDefaultBaseIterators;
-import org.htmlunit.xpath.xml.dtm.ref.DTMManagerDefault;
 import org.htmlunit.xpath.xml.dtm.ref.ExpandedNameTable;
-import org.htmlunit.xpath.xml.utils.XMLCharacterRecognizer;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
@@ -155,24 +153,14 @@ public class DOM2DTM extends DTMDefaultBaseIterators {
 
     // Have we overflowed a DTM Identity's addressing range?
     if (m_dtmIdent.size() == (nodeIndex >>> DTMManager.IDENT_DTM_NODE_BITS)) {
-      try {
-        if (m_mgr == null) {
-            throw new ClassCastException();
-        }
-
-        // Handle as Extended Addressing
-        final DTMManagerDefault mgrD = (DTMManagerDefault) m_mgr;
-        final int id = mgrD.getFirstFreeDTMID();
-        mgrD.addDTM(this, id, nodeIndex);
-        m_dtmIdent.addElement(id << DTMManager.IDENT_DTM_NODE_BITS);
-      }
-      catch (final ClassCastException e) {
-        // %REVIEW% Wrong error message, but I've been told we're trying
-        // not to add messages right not for I18N reasons.
-        // %REVIEW% Should this be a Fatal Error?
+      // extended addressing needs a DTMManagerDefault to hand out further DTM ids
+      if (m_mgrDefault == null) {
         throw new RuntimeException(
-            XPATHMessages.createXPATHMessage(XPATHErrorResources.ER_NO_DTMIDS_AVAIL, null), e);
+            XPATHMessages.createXPATHMessage(XPATHErrorResources.ER_NO_DTMIDS_AVAIL, null));
       }
+      final int id = m_mgrDefault.getFirstFreeDTMID();
+      m_mgrDefault.addDTM(this, id, nodeIndex);
+      m_dtmIdent.addElement(id << DTMManager.IDENT_DTM_NODE_BITS);
     }
 
     m_size++;
@@ -239,20 +227,6 @@ public class DOM2DTM extends DTMDefaultBaseIterators {
     }
 
     final ExpandedNameTable exnt = m_expandedNameTable;
-
-    // %TBD% Nodes created with the old non-namespace-aware DOM
-    // calls createElement() and createAttribute() will never have a
-    // localname. That will cause their expandedNameID to be just the
-    // nodeType... which will keep them from being matched
-    // successfully by name. Since the DOM makes no promise that
-    // those will participate in namespace processing, this is
-    // officially accepted as Not Our Fault. But it might be nice to
-    // issue a diagnostic message!
-    if (node.getLocalName() == null && (type == Node.ELEMENT_NODE || type == Node.ATTRIBUTE_NODE)) {
-      // warning("DOM 'level 1' node "+node.getNodeName()+" won't be mapped properly
-      // in
-      // DOM2DTM.");
-    }
 
     final int expandedNameID =
         (null != localName) ? exnt.getExpandedTypeID(nsURI, localName, type) : type;
@@ -404,9 +378,6 @@ public class DOM2DTM extends DTMDefaultBaseIterators {
 
     // Text needs some special handling:
     //
-    // DTM may skip whitespace. This is handled by the suppressNode flag, which
-    // when true will keep the DTM node from being created.
-    //
     // DTM only directly records the first DOM node of any logically-contiguous
     // sequence. The lastTextNode value will be set to the last node in the
     // contiguous sequence, and -- AFTER the DTM addNode -- can be used to
@@ -422,10 +393,7 @@ public class DOM2DTM extends DTMDefaultBaseIterators {
 
     nexttype = next.getNodeType();
 
-    // nexttype=pos.getNodeType();
     if (TEXT_NODE == nexttype || CDATA_SECTION_NODE == nexttype) {
-      // If filtering, initially assume we're going to suppress the node
-
       // Scan logically contiguous text (siblings, plus "flattening"
       // of entity reference boundaries).
       Node n = next;
@@ -435,10 +403,6 @@ public class DOM2DTM extends DTMDefaultBaseIterators {
         if (TEXT_NODE == n.getNodeType()) {
             nexttype = TEXT_NODE;
         }
-        // Any non-whitespace in this sequence blocks whitespace
-        // suppression
-        suppressNode &= XMLCharacterRecognizer.isWhiteSpace(n.getNodeValue());
-
         n = logicalNextDOMTextNode(n);
       }
     }
@@ -969,20 +933,7 @@ public class DOM2DTM extends DTMDefaultBaseIterators {
     if (null != doc) {
       final Node elem = doc.getElementById(elementId);
       if (null != elem) {
-        int elemHandle = getHandleFromNode(elem);
-
-        if (DTM.NULL == elemHandle) {
-          int identity = m_nodes.size() - 1;
-          while (DTM.NULL != (identity = getNextNodeIdentity(identity))) {
-            final Node node = getNode(identity);
-            if (node == elem) {
-              elemHandle = getHandleFromNode(elem);
-              break;
-            }
-          }
-        }
-
-        return elemHandle;
+        return getHandleFromNode(elem);
       }
     }
     return DTM.NULL;

@@ -28,53 +28,6 @@ import java.util.ListResourceBundle;
 public class XPATHErrorResources extends ListResourceBundle {
 
   /*
-   * General notes to translators:
-   *
-   * This file contains error and warning messages related to XPath Error
-   * Handling.
-   *
-   * 1) Xalan (or more properly, Xalan-interpretive) and XSLTC are names of
-   * components. XSLT is an acronym for
-   * "XML Stylesheet Language: Transformations". XSLTC is an acronym for XSLT
-   * Compiler.
-   *
-   * 2) A stylesheet is a description of how to transform an input XML document
-   * into a resultant XML document (or HTML document or text). The stylesheet
-   * itself is described in the form of an XML document.
-   *
-   * 3) A template is a component of a stylesheet that is used to match a
-   * particular portion of an input document and specifies the form of the
-   * corresponding portion of the output document.
-   *
-   * 4) An element is a mark-up tag in an XML document; an attribute is a modifier
-   * on the tag. For example, in <elem attr='val' attr2='val2'> "elem" is an
-   * element name, "attr" and "attr2" are attribute names with the values "val"
-   * and "val2", respectively.
-   *
-   * 5) A namespace declaration is a special attribute that is used to associate a
-   * prefix with a URI (the namespace). The meanings of element names and
-   * attribute names that use that prefix are defined with respect to that
-   * namespace.
-   *
-   * 6) "Translet" is an invented term that describes the class file that results
-   * from compiling an XML stylesheet into a Java class.
-   *
-   * 7) XPath is a specification that describes a notation for identifying nodes
-   * in a tree-structured representation of an XML document. An instance of that
-   * notation is referred to as an XPath expression.
-   *
-   * 8) The context node is the node in the document with respect to which an
-   * XPath expression is being evaluated.
-   *
-   * 9) An iterator is an object that traverses nodes in the tree, one at a time.
-   *
-   * 10) NCName is an XML term used to describe a name that does not contain a
-   * colon (a "no-colon name").
-   *
-   * 11) QName is an XML term meaning "qualified name".
-   */
-
-  /*
    * static variables
    */
   public static final String ER_CONTEXT_HAS_NO_OWNERDOC = "ER_CONTEXT_HAS_NO_OWNERDOC";
@@ -109,7 +62,6 @@ public class XPATHErrorResources extends ListResourceBundle {
   public static final String ER_PREFIX_MUST_RESOLVE = "ER_PREFIX_MUST_RESOLVE";
   public static final String ER_FUNCTION_TOKEN_NOT_FOUND = "ER_FUNCTION_TOKEN_NOT_FOUND";
   public static final String ER_CANNOT_DEAL_XPATH_TYPE = "ER_CANNOT_DEAL_XPATH_TYPE";
-  public static final String ER_NODESET_NOT_MUTABLE = "ER_NODESET_NOT_MUTABLE";
   /** Null error handler */
   public static final String ER_NULL_ERROR_HANDLER = "ER_NULL_ERROR_HANDLER";
   /** 0 or 1 */
@@ -120,12 +72,8 @@ public class XPATHErrorResources extends ListResourceBundle {
   public static final String ER_SETTING_WALKER_ROOT_TO_NULL = "ER_SETTING_WALKER_ROOT_TO_NULL";
   /** This NodeSetDTM can not iterate to a previous node! */
   public static final String ER_NODESETDTM_CANNOT_ITERATE = "ER_NODESETDTM_CANNOT_ITERATE";
-  /** This NodeSet can not iterate to a previous node! */
-  public static final String ER_NODESET_CANNOT_ITERATE = "ER_NODESET_CANNOT_ITERATE";
   /** This NodeSetDTM can not do indexing or counting functions! */
   public static final String ER_NODESETDTM_CANNOT_INDEX = "ER_NODESETDTM_CANNOT_INDEX";
-  /** This NodeSet can not do indexing or counting functions! */
-  public static final String ER_NODESET_CANNOT_INDEX = "ER_NODESET_CANNOT_INDEX";
   /** Can not call setShouldCacheNodes after nextNode has been called! */
   public static final String ER_CANNOT_CALL_SETSHOULDCACHENODE =
       "ER_CANNOT_CALL_SETSHOULDCACHENODE";
@@ -150,7 +98,6 @@ public class XPATHErrorResources extends ListResourceBundle {
 
   public static final String ER_XPATH_ERROR = "ER_XPATH_ERROR";
 
-  public static final String ER_CANNOT_OVERWRITE_CAUSE = "ER_CANNOT_OVERWRITE_CAUSE";
   public static final String ER_ITERATOR_AXIS_NOT_IMPLEMENTED = "ER_ITERATOR_AXIS_NOT_IMPLEMENTED";
   public static final String ER_ITERATOR_CLONE_NOT_SUPPORTED = "ER_ITERATOR_CLONE_NOT_SUPPORTED";
   public static final String ER_UNKNOWN_AXIS_TYPE = "ER_UNKNOWN_AXIS_TYPE";
@@ -158,9 +105,7 @@ public class XPATHErrorResources extends ListResourceBundle {
   public static final String ER_NOT_SUPPORTED = "ER_NOT_SUPPORTED";
   public static final String ER_NODE_NON_NULL = "ER_NODE_NON_NULL";
   public static final String ER_COULD_NOT_RESOLVE_NODE = "ER_COULD_NOT_RESOLVE_NODE";
-  public static final String ER_SELF_CAUSATION_NOT_PERMITTED = "ER_SELF_CAUSATION_NOT_PERMITTED";
   public static final String ER_METHOD_NOT_SUPPORTED = "ER_METHOD_NOT_SUPPORTED";
-  public static final String ER_AXIS_TRAVERSER_NOT_SUPPORTED = "ER_AXIS_TRAVERSER_NOT_SUPPORTED";
 
   // Error messages...
 
@@ -202,15 +147,12 @@ public class XPATHErrorResources extends ListResourceBundle {
       {ER_PREFIX_MUST_RESOLVE, "Prefix must resolve to a namespace: {0}"},
       {ER_FUNCTION_TOKEN_NOT_FOUND, "function token not found."},
       {ER_CANNOT_DEAL_XPATH_TYPE, "Can not deal with XPath type: {0}"},
-      {ER_NODESET_NOT_MUTABLE, "This NodeSet is not mutable"},
       {ER_NULL_ERROR_HANDLER, "Null error handler"},
       {ER_ZERO_OR_ONE, "0 or 1"},
       {ER_TWO_OR_THREE, "2 or 3"},
       {ER_SETTING_WALKER_ROOT_TO_NULL, "\n !!!! Error! Setting the root of a walker to null!!!"},
       {ER_NODESETDTM_CANNOT_ITERATE, "This NodeSetDTM can not iterate to a previous node!"},
-      {ER_NODESET_CANNOT_ITERATE, "This NodeSet can not iterate to a previous node!"},
       {ER_NODESETDTM_CANNOT_INDEX, "This NodeSetDTM can not do indexing or counting functions!"},
-      {ER_NODESET_CANNOT_INDEX, "This NodeSet can not do indexing or counting functions!"},
       {
         ER_CANNOT_CALL_SETSHOULDCACHENODE,
         "Can not call setShouldCacheNodes after nextNode has been called!"
@@ -263,7 +205,6 @@ public class XPATHErrorResources extends ListResourceBundle {
       // but was not found.
       {ER_EXPECTED_REL_PATH_PATTERN, "A relative path pattern was expected."},
       {ER_XPATH_ERROR, "Unknown error in XPath."},
-      {ER_CANNOT_OVERWRITE_CAUSE, "Cannot overwrite cause"},
       {ER_ITERATOR_AXIS_NOT_IMPLEMENTED, "Error: iterator for axis {0} not implemented "},
       {ER_ITERATOR_CLONE_NOT_SUPPORTED, "Iterator clone not supported"},
       {ER_UNKNOWN_AXIS_TYPE, "Unknown axis traversal type: {0}"},
@@ -271,9 +212,7 @@ public class XPATHErrorResources extends ListResourceBundle {
       {ER_NOT_SUPPORTED, "Not supported: {0}"},
       {ER_NODE_NON_NULL, "Node must be non-null for getDTMHandleFromNode"},
       {ER_COULD_NOT_RESOLVE_NODE, "Could not resolve the node to a handle"},
-      {ER_SELF_CAUSATION_NOT_PERMITTED, "Self-causation not permitted"},
       {ER_METHOD_NOT_SUPPORTED, "Method not yet supported "},
-      {ER_AXIS_TRAVERSER_NOT_SUPPORTED, "Axis traverser not supported: {0}"},
       {"BAD_CODE", "Parameter to createMessage was out of bounds"},
       {"FORMAT_FAILED", "Exception thrown during messageFormat call"},
       {"line", "Line #"},
